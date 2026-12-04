@@ -3,12 +3,11 @@ package com.structureessentials.config;
 import com.cupboard.config.CupboardConfig;
 import com.cupboard.config.ICommonConfig;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.structureessentials.StructureEssentials;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class CommonConfiguration implements ICommonConfig
 {
@@ -23,6 +22,7 @@ public class CommonConfiguration implements ICommonConfig
     public        int                                 locateSearchRadius              = 110;
     public        double                              spacingSeparationModifier       = 1.0d;
     public        int                                 minimumStructureDistance        = 32;
+    public Map<String, Set<String>> minimumStructureDistanceBlackList = new HashMap<>();
     public        boolean                             minimumStructureDistanceEnabled = false;
     public        boolean                             minimumStructureDistanceLogging = false;
     public        Set<String>                         dimensionWhitelist              =
@@ -34,7 +34,7 @@ public class CommonConfiguration implements ICommonConfig
 
     public CommonConfiguration()
     {
-
+        minimumStructureDistanceBlackList.put("minecraft", new HashSet<>(List.of("stronghold")));
     }
 
     public JsonObject serialize()
@@ -91,6 +91,24 @@ public class CommonConfiguration implements ICommonConfig
         entry15.addProperty("minimumStructureDistance", minimumStructureDistance);
         entry15.addProperty("enabled", minimumStructureDistanceEnabled);
         entry15.addProperty("logOverlaps", minimumStructureDistanceLogging);
+
+
+        final JsonObject minDistBlackList = new JsonObject();
+        minDistBlackList.addProperty("desc:",
+            "Blacklist of structure IDs which ignore minimum distance to other structures and thus always get placed. Use exact structure id or modname:* as wildcard for all structures of that mod. Example format: [\"minecraft:stronghold\", \"minecraft:*\"]. Default: [\"minecraft:stronghold\"]");
+
+        JsonArray blackListArray = new JsonArray();
+        for (final Map.Entry<String, Set<String>> blackListEntry : minimumStructureDistanceBlackList.entrySet())
+        {
+            String namespace = blackListEntry.getKey();
+            for (final String path : blackListEntry.getValue())
+            {
+                blackListArray.add(namespace + ":" + path);
+            }
+        }
+        minDistBlackList.add("blacklist", blackListArray);
+        entry15.add("minimumStructureDistanceBlackList", minDistBlackList);
+
         root.add("minimumStructureDistance", entry15);
 
         final JsonObject entry17 = new JsonObject();
@@ -160,5 +178,21 @@ public class CommonConfiguration implements ICommonConfig
             .get("dimensions")
             .getAsJsonArray()
             .forEach(e -> dimensionWhitelist.add(e.getAsString()));
+
+        minimumStructureDistanceBlackList = new HashMap<>();
+        final JsonArray blackListData =
+            data.get("minimumStructureDistance").getAsJsonObject().get("minimumStructureDistanceBlackList").getAsJsonObject().get("blacklist").getAsJsonArray();
+        for (JsonElement element : blackListData)
+        {
+            final String entry = element.getAsString();
+            String[] split = entry.split(":", 2);
+            if (split.length < 2)
+            {
+                StructureEssentials.LOGGER.warn("Badly formatted config entry for minimum structure blacklist: " + entry + " expected namespace:path like minecraft:stronghold");
+                continue;
+            }
+
+            minimumStructureDistanceBlackList.computeIfAbsent(split[0], k -> new HashSet<>()).add(split[1]);
+        }
     }
 }
