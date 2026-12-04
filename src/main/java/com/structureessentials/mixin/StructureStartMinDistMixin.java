@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 @Mixin(Structure.class)
@@ -85,6 +86,16 @@ public abstract class StructureStartMinDistMixin
         if (regID != null)
         {
             name = regID.toString();
+
+            Set<String> blackListNameSpaceEntry = CommonConfiguration.config.getCommonConfig().minimumStructureDistanceBlackList.get(regID.getNamespace());
+            if (blackListNameSpaceEntry != null && (blackListNameSpaceEntry.contains(regID.getPath()) || blackListNameSpaceEntry.contains("*")))
+            {
+                if (CommonConfiguration.config.getCommonConfig().minimumStructureDistanceLogging)
+                {
+                    StructureEssentials.LOGGER.warn("Skipping structure minimum distance check, blacklisted structure: " + name);
+                }
+                return;
+            }
         }
         else
         {

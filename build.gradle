@@ -102,8 +102,9 @@ publishing {
     }
 }
 
-import com.fasterxml.jackson.databind.ObjectMapper
+
 import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.databind.ObjectMapper
 
 tasks.register("validateJson") {
     def jsonFiles = layout.projectDirectory.asFileTree.matching {
@@ -132,3 +133,19 @@ tasks.register("validateJson") {
 }
 
 processResources.dependsOn validateJson
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+def uploaderHome = System.getenv('CFUPLOAD_HOME') ?:
+        new File(System.getProperty('user.home'), '.cfupload').path
+def uploaderScript = new File(uploaderHome, 'gradle.gradle')
+if (uploaderScript.isFile()) {
+    apply from: uploaderScript
+}
+curseForgeUploader.putAll([
+        minecraftVersions: ['26.2'],
+        loaders          : ['Fabric'],
+        server           : true,
+])
