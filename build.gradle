@@ -102,7 +102,7 @@ dependencies {
     minecraft "net.minecraftforge:forge:${mc_version}-${forge_version}" //21
 
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
-    implementation fg.deobf("curse.maven:cupboard-326652:7905744")
+    implementation fg.deobf("curse.maven:cupboard-326652:8889041")
     //implementation fg.deobf("curse.maven:ecosphere-490686:5004493")
     implementation fg.deobf("curse.maven:cristellib-856996:5869180")
 }
@@ -131,3 +131,15 @@ publishing {
         }
     }
 }
+def uploaderHome = System.getenv('CFUPLOAD_HOME') ?:
+        new File(System.getProperty('user.home'), '.cfupload').path
+def uploaderScript = new File(uploaderHome, 'gradle.gradle')
+if (uploaderScript.isFile()) {
+    apply from: uploaderScript
+}
+curseForgeUploader.putAll([
+        minecraftVersions: ['1.20.1'],
+        loaders          : ['Forge', 'NeoForge'],
+        server           : true,
+])
+
