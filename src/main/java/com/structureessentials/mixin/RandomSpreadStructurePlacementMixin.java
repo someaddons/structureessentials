@@ -43,8 +43,8 @@ public class RandomSpreadStructurePlacementMixin
         final RandomSpreadType spreadType,
         final CallbackInfo ci)
     {
-        spacing = Mth.clamp((int) Math.round(spacing * CommonConfiguration.config.getCommonConfig().spacingSeparationModifier), 1, 4095);
-        separation = Mth.clamp((int) Math.round(separation * CommonConfiguration.config.getCommonConfig().spacingSeparationModifier), 0, 4095);
+        spacing = Math.clamp((int) Math.round(spacing * CommonConfiguration.config.getCommonConfig().spacingSeparationModifier), 1, 4095);
+        separation = Math.clamp((int) Math.round(separation * CommonConfiguration.config.getCommonConfig().spacingSeparationModifier), 0, 4095);
 
         if (spacing <= separation)
         {
