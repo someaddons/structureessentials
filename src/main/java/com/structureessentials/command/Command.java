@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -47,13 +48,13 @@ public class Command
         return Commands.literal(MODID)
             .then(
                 Commands.literal("getBiomeTags")
-                    .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(buildContext, Registries.BIOME))
+                    .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(Registries.BIOME))
                         .executes(context ->
                         {
                             final ResourceKey<Biome>
                                 biome = ResourceOrTagArgument.getResourceOrTag(context, "biome", Registries.BIOME).unwrap().left().get().key();
                             List<TagKey<Biome>> biomeTags =
-                                RegistryLookup.getHolder(context.getSource().registryAccess(),Registries.BIOME,biome).tags().toList();
+                                RegistryLookup.getHolder(context.getSource().getLevel(), Registries.BIOME, biome).tags().toList();
 
                             context.getSource().sendSystemMessage(Component.literal("Biome tags for: " + biome.identifier()).withStyle(ChatFormatting.GOLD));
                             for (final TagKey<Biome> biomeTag : biomeTags)
@@ -109,13 +110,13 @@ public class Command
                     }))
             .then(
                 Commands.literal("getBiomesForTag")
-                    .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(buildContext, Registries.BIOME))
+                    .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(Registries.BIOME))
                         .executes(context ->
                         {
                             final TagKey<Biome> biomeTag = ResourceOrTagArgument.getResourceOrTag(context, "biome", Registries.BIOME).unwrap().right().get().key();
 
                             context.getSource().sendSystemMessage(Component.literal("Biomes for tag: " + biomeTag.location()).withStyle(ChatFormatting.GOLD));
-                            for (final Holder<Biome> biomeHolder : context.getSource().registryAccess().lookupOrThrow(Registries.BIOME).asHolderIdMap())
+                            for (final Holder<Biome> biomeHolder : context.getSource().getLevel().registryAccess().lookupOrThrow(Registries.BIOME).asHolderIdMap())
                             {
                                 if (biomeHolder.is(biomeTag))
                                 {
@@ -127,7 +128,7 @@ public class Command
                         })))
             .then(
                 Commands.literal("getStructuresNearby")
-                    .requires(stack -> stack.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+                    .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR)))
                     .executes(context ->
                     {
                         final ServerLevel world = context.getSource().getLevel();
@@ -154,7 +155,8 @@ public class Command
                             world.structureManager().fillStartsForStructure(structureEntry.getKey(), structureEntry.getValue(),
                                 structureStart ->
                                 {
-                                    structurePositions.put(structureStart.getBoundingBox().getCenter(),RegistryLookup.getID(context.getSource().registryAccess(),Registries.STRUCTURE, structureEntry.getKey()).toString());
+                                    structurePositions.put(structureStart.getBoundingBox().getCenter(),
+                                        RegistryLookup.getID(context.getSource().getLevel().registryAccess(), Registries.STRUCTURE, structureEntry.getKey()).toString());
                                 }
                             );
                         }
@@ -178,17 +180,17 @@ public class Command
                     }))
             .then(
                 Commands.literal("getSimilarForBiome")
-                    .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(buildContext, Registries.BIOME))
+                    .then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(Registries.BIOME))
                         .executes(context ->
                         {
                             Command.biomeScoreCache.clear();
                             final ResourceKey<Biome>
                                 biome = ResourceOrTagArgument.getResourceOrTag(context, "biome", Registries.BIOME).unwrap().left().get().key();
 
-                            final Holder<Biome> holder = RegistryLookup.getHolder(context.getSource().registryAccess(),Registries.BIOME,biome.identifier());
+                            final Holder<Biome> holder = RegistryLookup.getHolder(context.getSource().getServer().registryAccess(), Registries.BIOME, biome.identifier());
 
-                            var sortedBiomeHolders = getSimilarBiomesFor(holder, context.getSource().registryAccess());
-                            var sortedBiomeTagKeys = getSimilarTagsFor(holder, context.getSource().registryAccess());
+                            var sortedBiomeHolders = getSimilarBiomesFor(holder, context.getSource().getServer().registryAccess());
+                            var sortedBiomeTagKeys = getSimilarTagsFor(holder, context.getSource().getServer().registryAccess());
 
                             context.getSource().sendSystemMessage(Component.literal("Similar biome tags for: " + biome.identifier()).withStyle(ChatFormatting.GOLD));
 

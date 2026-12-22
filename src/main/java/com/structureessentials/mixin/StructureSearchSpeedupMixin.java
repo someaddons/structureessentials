@@ -15,7 +15,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -81,7 +81,8 @@ public class StructureSearchSpeedupMixin
 
         final BlockPos worldPos = pos.getWorldPosition();
 
-        BiomeResolver resolver = ((ServerLevel) level).getChunkSource().getGenerator().getBiomeSource().createCachingResolver(((ServerLevel) level).getChunkSource().randomState());
+        NoiseBiomeResolver resolver =
+            ((ServerLevel) level).getChunkSource().getGenerator().getBiomeSource().createCachingResolver(((ServerLevel) level).getChunkSource().randomState());
 
         outer:
         for (int i = 0; i < 4; i++)

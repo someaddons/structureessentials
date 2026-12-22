@@ -4,6 +4,7 @@ import com.cupboard.util.RegistryLookup;
 import com.cupboard.util.ResourceLocation;
 import com.structureessentials.Timings;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -39,7 +40,7 @@ public class StructureTimingMixin
     private void beforeGenerate(
         final Holder<Structure> selected,
         final ResourceKey<Level> dimension,
-        final RegistryAccess registryAccess,
+        final HolderGetter.Provider registryAccess,
         final ChunkGenerator chunkGenerator,
         final BiomeSource biomeSource,
         final Climate.Sampler climateSampler,
@@ -47,7 +48,6 @@ public class StructureTimingMixin
         final StructureTemplateManager structureTemplateManager,
         final long seed,
         final ChunkPos sourceChunkPos,
-        final int references,
         final LevelHeightAccessor heightAccessor,
         final Predicate<Holder<Biome>> validBiome,
         final CallbackInfoReturnable<StructureStart> cir)
@@ -59,7 +59,7 @@ public class StructureTimingMixin
     private void afterGenerate(
         final Holder<Structure> selected,
         final ResourceKey<Level> dimension,
-        final RegistryAccess registryAccess,
+        final HolderGetter.Provider registryAccess,
         final ChunkGenerator chunkGenerator,
         final BiomeSource biomeSource,
         final Climate.Sampler climateSampler,
@@ -67,7 +67,6 @@ public class StructureTimingMixin
         final StructureTemplateManager structureTemplateManager,
         final long seed,
         final ChunkPos sourceChunkPos,
-        final int references,
         final LevelHeightAccessor heightAccessor,
         final Predicate<Holder<Biome>> validBiome,
         final CallbackInfoReturnable<StructureStart> cir)
@@ -76,7 +75,7 @@ public class StructureTimingMixin
 
         if (id == null)
         {
-            id = RegistryLookup.getID(registryAccess, Registries.STRUCTURE, this);
+            id = RegistryLookup.getID((RegistryAccess) registryAccess, Registries.STRUCTURE, this);
         }
 
         if (id != null)

@@ -2,7 +2,7 @@ package com.structureessentials.mixin;
 
 import com.structureessentials.config.CommonConfiguration;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.server.commands.LocateCommand;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +29,7 @@ public class LocateCommandMixin
     private static int prevTimeout = 0;
 
     @Inject(method = "locateStructure", at = @At("HEAD"))
-    private static void adjustLimit(final CommandSourceStack p_214472_, final ResourceOrTagKeyArgument.Result<Structure> p_249893_, final CallbackInfoReturnable<Integer> cir)
+    private static void adjustLimit(final CommandSourceStack source, final ResourceOrTagArgument.Result<Structure> resourceOrTag, final CallbackInfoReturnable<Integer> cir)
     {
         prevLimit = CommonConfiguration.config.getCommonConfig().globalSearchRadius;
         prevTimeout = CommonConfiguration.config.getCommonConfig().structureSearchTimeout;
@@ -38,7 +38,7 @@ public class LocateCommandMixin
     }
 
     @Inject(method = "locateStructure", at = @At("RETURN"))
-    private static void restoreLimit(final CommandSourceStack p_214472_, final ResourceOrTagKeyArgument.Result<Structure> p_249893_, final CallbackInfoReturnable<Integer> cir)
+    private static void restoreLimit(final CommandSourceStack source, final ResourceOrTagArgument.Result<Structure> resourceOrTag, final CallbackInfoReturnable<Integer> cir)
     {
         CommonConfiguration.config.getCommonConfig().globalSearchRadius = prevLimit;
         CommonConfiguration.config.getCommonConfig().structureSearchTimeout = prevTimeout;

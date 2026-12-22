@@ -7,6 +7,7 @@ import com.structureessentials.StructureEssentials;
 import com.structureessentials.config.CommonConfiguration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -47,7 +48,7 @@ public abstract class StructureStartMinDistMixin
         (
             final Holder<Structure> selected,
             final ResourceKey<Level> dimension,
-            final RegistryAccess registryAccess,
+            final HolderGetter.Provider registryAccess,
             final ChunkGenerator chunkGenerator,
             final BiomeSource biomeSource,
             final Climate.Sampler climateSampler,
@@ -55,13 +56,12 @@ public abstract class StructureStartMinDistMixin
             final StructureTemplateManager structureTemplateManager,
             final long seed,
             final ChunkPos sourceChunkPos,
-            final int references,
             final LevelHeightAccessor heightAccessor,
             final Predicate<Holder<Biome>> validBiome,
             final CallbackInfoReturnable<StructureStart> cir
         )
     {
-        if (cir.getReturnValue() == StructureStart.INVALID_START || !CommonConfiguration.config.getCommonConfig().minimumStructureDistanceEnabled)
+        if (cir.getReturnValue() == null || !CommonConfiguration.config.getCommonConfig().minimumStructureDistanceEnabled)
         {
             return;
         }
@@ -82,7 +82,7 @@ public abstract class StructureStartMinDistMixin
         final int yOffset = this.settings.step() == GenerationStep.Decoration.SURFACE_STRUCTURES ? 2000 : 500;
 
         final String name;
-        ResourceLocation regID = RegistryLookup.getID(registryAccess, Registries.STRUCTURE, this);
+        ResourceLocation regID = RegistryLookup.getID((RegistryAccess) registryAccess, Registries.STRUCTURE, this);
         if (regID != null)
         {
             name = regID.toString();
@@ -133,7 +133,7 @@ public abstract class StructureStartMinDistMixin
                         "Prevented structure overlap for: " + name + " at: " + center +
                             " existing structure: " + nearby);
                 }
-                cir.setReturnValue(StructureStart.INVALID_START);
+                cir.setReturnValue(null);
                 return;
             }
         }
